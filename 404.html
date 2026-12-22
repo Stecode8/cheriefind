@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Chérie Find</title>
+    <!-- Creator links: site.com/emma has no page of its own, so the host serves
+         this file. It sends the visitor to the catalogue with ?c=emma, where
+         creator.js picks up that creator's BoonBuy code. -->
+    <script>
+        (function () {
+            var s = location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+            if (/^[a-z0-9][a-z0-9-]{1,29}$/.test(s)) location.replace('/creator.html?c=' + encodeURIComponent(s) + location.hash);
+            else location.replace('/');
+        })();
+    </script>
+</head>
+<body><p><a href="/">Chérie Find</a></p></body>
+</html>

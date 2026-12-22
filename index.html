@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Strip Referer on all outgoing requests. Weidian's JSONP API
+         rejects requests from our github.io referer ("Referer Not
+         Allowed"); per-script referrerPolicy works on desktop but is
+         unreliable in older mobile browsers. A document-level policy
+         is honored everywhere. -->
+    <meta name="referrer" content="no-referrer">
+    <title>Chérie Find</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+    <link rel="stylesheet" href="style.css?v=girls-3">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- One sticky top bar: wordmark, page nav, language menu.
+         It's a <header> so the existing scroll behaviour (hide on
+         scroll-down, reveal on scroll-up) applies unchanged. -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="home.html" class="topbar-brand"><img src="favicon.svg" class="brand-mark" alt="" width="26" height="26"><span class="brand-text">Chérie Find</span></a>
+
+
+            <nav class="topbar-nav" aria-label="Pages">
+                <a href="home.html" class="nav-seg" data-i18n="home">Home</a>
+                <a href="index.html" class="nav-seg active" aria-current="page" data-i18n="nav_products">Products</a>
+                <a href="home.html#links" class="nav-seg" data-i18n="nav_links">Links</a>
+            </nav>
+
+            <div class="topbar-tools">
+                <select id="lang-select" class="lang-select" aria-label="Language">
+                    <option value="en">🇬🇧 English</option>
+                    <option value="fr">🇫🇷 Français</option>
+                    <option value="de">🇩🇪 Deutsch</option>
+                    <option value="es">🇪🇸 Español</option>
+                    <option value="it">🇮🇹 Italiano</option>
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="page-head">
+            <h1 class="page-title" data-i18n="nav_products">Products</h1>
+            <span id="product-count" class="page-count"></span>
+        </div>
+
+        <!-- Filter panel. Labelled type / style / pattern / colour / fit /
+             season / price dropdowns plus sort, built by app.js
+             (buildFilterBar). Always open on wide screens; on phones the
+             header is a big button that opens it. The chips row shows what's
+             applied even while the panel is closed. -->
+
+        <section class="filter-panel" aria-labelledby="filters-toggle">
+            <div class="filter-panel-head">
+                <button type="button" id="filters-toggle" class="filters-toggle" aria-expanded="false" aria-controls="filter-bar">
+                    <svg class="filters-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/>
+                    </svg>
+                    <span class="filters-title" data-i18n="filter_heading">Filter products</span>
+                    <span id="filters-count" class="filters-count hidden"></span>
+                    <svg class="filters-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <button type="button" id="filters-clear-all" class="filter-clear hidden" data-i18n="clear_filters">Clear filters</button>
+            </div>
+            <div id="filter-bar" class="filter-bar">
+                <label class="filter-field filter-field-sort">
+                    <span class="filter-label" data-i18n="sort_label">Sort</span>
+                    <select id="price-sort" class="filter-select">
+                        <option value="default" data-i18n="sort_featured">Recommended</option>
+                        <option value="low" data-i18n="sort_low">Price: Low to High</option>
+                        <option value="high" data-i18n="sort_high">Price: High to Low</option>
+                    </select>
+                </label>
+            </div>
+            <div id="active-filters" class="active-filters hidden" aria-live="polite"></div>
+        </section>
+
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p data-i18n="loading">Loading products...</p>
+        </div>
+
+        <div id="error" class="error hidden">
+            <p data-i18n="error_load">Could not load products. Please check your connection and try again.</p>
+            <button onclick="fetchProducts()" data-i18n="retry">Retry</button>
+        </div>
+
+        <div id="product-grid" class="product-grid"></div>
+
+        <div id="no-results" class="no-results hidden">
+            <p data-i18n="no_results">No products found.</p>
+            <button type="button" id="no-results-clear" class="no-results-clear hidden" data-i18n="clear_filters">Clear filters</button>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p class="footer-disclaimer" data-i18n="footer_disclaimer">We are not affiliated with Weidian, Taobao, 1688 or any other shopping platform. This site only helps buyers find products from Chinese marketplaces. All brand names and trademarks belong to their respective owners.</p>
+        <div class="footer-bottom">
+            <span>© 2026 Chérie Find. <span data-i18n="footer_rights">All rights reserved.</span></span>
+            <nav class="footer-links">
+                <a href="home.html" data-i18n="home">Home</a>
+                <a href="index.html" data-i18n="nav_products">Products</a>
+            </nav>
+        </div>
+    </footer>
+
+    <!-- Product detail modal -->
+    <div id="product-modal" class="product-modal hidden">
+        <div class="product-modal-backdrop"></div>
+        <div class="product-modal-content">
+            <button class="product-modal-close">&times;</button>
+            <img id="modal-img" src="" alt="" class="product-modal-img" referrerpolicy="no-referrer">
+            <div class="product-modal-info">
+                <div id="modal-cat" class="product-modal-cat"></div>
+                <div id="modal-name" class="product-modal-name"></div>
+                <div id="modal-tier" class="product-modal-tier hidden"></div>
+                <div id="modal-seller" class="product-modal-seller hidden"></div>
+                <div class="product-modal-row">
+                    <div id="modal-price" class="product-modal-price"></div>
+                    <button id="modal-save-btn" type="button" class="product-modal-save" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.4 2.5h1.8c.8-1.4 2.3-2.5 4.4-2.5 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>
+                        <span class="modal-save-label" data-i18n="save">Save</span>
+                    </button>
+                </div>
+            </div>
+            <!-- Different styles/colorways of this item, pulled on demand from
+                 the Weidian SKU endpoint. Hidden until at least one resolves. -->
+            <div id="modal-styles" class="product-modal-styles hidden">
+                <div class="product-modal-styles-head">
+                    <span data-i18n="styles">Styles</span>
+                    <span id="modal-styles-count" class="product-modal-styles-count"></span>
+                </div>
+                <div id="modal-styles-track" class="product-modal-styles-track" role="list"></div>
+            </div>
+            <a id="modal-buy-btn" href="" target="_blank" rel="noopener noreferrer" class="product-modal-buy">
+                <img src="boonbuy-logo.png" alt="BoonBuy" class="modal-buy-logo">
+                <span data-i18n="buy">Buy on BoonBuy</span>
+            </a>
+            <!-- Copies the original store link (Weidian/Taobao) so it can be
+                 pasted into any shopping agent, not just BoonBuy. Hidden when
+                 no source link can be derived from the product. -->
+            <button id="modal-copy-btn" type="button" class="product-modal-copy hidden">
+                <span class="modal-copy-main">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                    <span id="modal-copy-label" data-i18n="copy_universal">Copy Universal Link</span>
+                </span>
+                <span class="modal-copy-sub" data-i18n="copy_universal_sub">Paste this link into any agent</span>
+            </button>
+            <!-- QC photos of this item (products-qc.json, loaded on first open). -->
+            <div id="modal-qc" class="product-modal-qc-photos hidden">
+                <div class="product-modal-styles-head">
+                    <span data-i18n="qc_photos">QC Photos</span>
+                    <span id="modal-qc-count" class="product-modal-styles-count"></span>
+                </div>
+                <div id="modal-qc-track" class="product-modal-qc-track"></div>
+            </div>
+            <a id="modal-qc-btn" href="" target="_blank" rel="noopener noreferrer" class="product-modal-qc hidden" data-i18n="qc">
+                View QC Photos
+            </a>
+            <!-- Other items from the same category (filled by renderSimilar). -->
+            <div id="modal-similar" class="product-modal-similar hidden">
+                <div class="product-modal-similar-head" data-i18n="similar">Similar Products</div>
+                <div id="modal-similar-track" class="product-modal-similar-track"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- In-app browser overlay -->
+    <div id="inapp-overlay" class="inapp-overlay hidden">
+        <div class="inapp-card">
+            <h2 data-i18n="inapp_title">Open in Browser</h2>
+            <p data-i18n-html="inapp_body">For the best experience, tap the <strong>three dots</strong> menu (<strong>&#8942;</strong>) at the top right and select <strong>"Open in browser"</strong>.</p>
+            <button id="inapp-ok" class="inapp-ok-btn" data-i18n="inapp_ok">OK</button>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        try {
+            var ua = navigator.userAgent || '';
+            if (/Instagram|FBAN|FBAV|musical_ly|BytedanceWebview|TikTok/i.test(ua)) {
+                var overlay = document.getElementById('inapp-overlay');
+                if (overlay) overlay.classList.remove('hidden');
+            }
+            var okBtn = document.getElementById('inapp-ok');
+            if (okBtn) okBtn.addEventListener('click', function() {
+                var o = document.getElementById('inapp-overlay');
+                if (o) o.classList.add('hidden');
+            });
+        } catch (e) {}
+
+    })();
+    </script>
+
+    <script src="creator.js?v=3"></script>
+
+    <script src="app.js?v=girls-4"></script>
+</body>
+</html>

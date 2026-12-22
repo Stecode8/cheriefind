@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <title>Chérie Find</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+    <link rel="stylesheet" href="style.css?v=girls-3">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+</head>
+<!-- A creator's own page (site.com/emma lands here via 404.html): her photo,
+     name and socials, then trending / her most clicked / latest finds,
+     categories, how to order and FAQ. Built by creator-page.js. -->
+<body class="creator-page">
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="creator.html" class="topbar-brand"><img src="favicon.svg" class="brand-mark" alt="" width="26" height="26"><span class="brand-text">Chérie Find</span></a>
+            <nav class="topbar-nav" aria-label="Pages">
+                <a href="index.html" class="nav-seg" data-i18n="nav_products">Products</a>
+                <a href="#how" class="nav-seg" data-cp="nav_how">How to buy</a>
+            </nav>
+            <div class="topbar-tools">
+                <select id="lang-select" class="lang-select" aria-label="Language">
+                    <option value="en">🇬🇧 English</option>
+                    <option value="fr">🇫🇷 Français</option>
+                    <option value="de">🇩🇪 Deutsch</option>
+                    <option value="es">🇪🇸 Español</option>
+                    <option value="it">🇮🇹 Italiano</option>
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <main class="cp-main">
+        <section class="cp-hero">
+            <div class="cp-avatar" id="cp-avatar"></div>
+            <div class="cp-hero-text">
+                <span class="cp-kicker" data-cp="my_picks">My picks</span>
+                <h1 class="cp-name" id="cp-name"></h1>
+                <span class="cp-handle" id="cp-handle"></span>
+                <div class="cp-actions">
+                    <a href="index.html" class="cp-btn" data-cp="see_picks">See my picks</a>
+                    <div class="cp-socials" id="cp-socials"></div>
+                </div>
+                <a href="#how" class="cp-howlink"><span data-cp="how_order">How to order</span> →</a>
+            </div>
+        </section>
+
+        <section class="cp-sec" id="cp-trending">
+            <div class="cp-sec-head">
+                <div><h2 data-cp="trending">Trending now</h2><p data-cp="trending_sub">What's taking off right now in my picks.</p></div>
+                <a href="index.html" class="cp-all" data-cp="see_all">See all</a>
+            </div>
+            <div class="cp-grid" id="cp-trending-grid"></div>
+            <p class="cp-note" data-cp="price_note">Product price, before agent fee and international shipping.</p>
+        </section>
+
+        <section class="cp-sec" id="cp-top">
+            <div class="cp-sec-head">
+                <div><h2 data-cp="most_clicked">Most clicked</h2><p data-cp="most_clicked_sub">What people open most in my picks right now.</p></div>
+                <a href="index.html" class="cp-all" data-cp="see_all">See all</a>
+            </div>
+            <div class="cp-grid" id="cp-top-grid"></div>
+        </section>
+
+        <section class="cp-sec" id="cp-latest">
+            <div class="cp-sec-head">
+                <div><h2 data-cp="latest">Latest finds</h2><p data-cp="latest_sub">What I just added.</p></div>
+                <a href="index.html" class="cp-all" data-cp="see_all">See all</a>
+            </div>
+            <div class="cp-rows" id="cp-latest-rows"></div>
+        </section>
+
+        <section class="cp-sec cp-cats-sec">
+            <div class="cp-cats-head"><span id="cp-cats-count"></span><a href="index.html" class="cp-all" data-cp="all_categories">All categories</a></div>
+            <div class="cp-cats" id="cp-cats"></div>
+        </section>
+
+        <section class="cp-sec cp-how" id="how">
+            <span class="cp-kicker" data-cp="three_steps">In three steps</span>
+            <h2 class="cp-how-title"><span data-cp="how_a">You find it here,</span> <em data-cp="how_b">you order it there</em></h2>
+            <p class="cp-how-sub" data-cp="how_sub">I don't sell anything: I pick the pieces, and the order goes through the buying agent.</p>
+            <div class="cp-steps">
+                <div class="cp-step"><b>01</b><span class="cp-step-k" data-cp="s1_k">Here</span><h3 data-cp="s1_t">You find</h3><p data-cp="s1_p">I pick every item one by one. English names, real photos, clear prices.</p></div>
+                <div class="cp-step"><b>02</b><span class="cp-step-k" data-cp="s2_k">On BoonBuy</span><h3 data-cp="s2_t">You order on BoonBuy</h3><p data-cp="s2_p">One tap opens the item on the buying agent, which orders it from the seller for you.</p></div>
+                <div class="cp-step"><b>03</b><span class="cp-step-k" data-cp="s3_k">At home</span><h3 data-cp="s3_t">You receive it</h3><p data-cp="s3_p">The agent checks your items, packs them into one parcel and ships it to you.</p></div>
+            </div>
+            <a class="cp-code-card" id="cp-code-card" href="https://boonbuy.com/register?inviteCode=STEPAGENT" target="_blank" rel="noopener noreferrer">
+                <img src="boonbuy-logo.png" alt="BoonBuy">
+                <span><strong data-cp="code_t">Sign up on BoonBuy with my code</strong><small><span data-cp="code_s">Code</span> <b data-code></b> · <span data-cp="code_p">40% off your first shipping</span></small></span>
+            </a>
+        </section>
+
+        <section class="cp-sec cp-faq">
+            <h2 data-cp="faq">Questions</h2>
+            <details><summary data-cp="q1">Where do these products come from?</summary><p data-cp="a1">From sellers on Chinese marketplaces (mostly Weidian). I only list items I'd buy myself.</p></details>
+            <details><summary data-cp="q2">Why are prices so low?</summary><p data-cp="a2">You buy straight from the seller in China, without shops in between. The agent fee and shipping come on top.</p></details>
+            <details><summary data-cp="q3">How often is the selection updated?</summary><p data-cp="a3">New finds are added regularly; the newest ones are in "Latest finds".</p></details>
+            <details><summary data-cp="q4">What is a buying agent?</summary><p data-cp="a4">A service in China that buys the item for you, checks it with photos, then ships everything to your home.</p></details>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p class="footer-disclaimer" data-i18n="footer_disclaimer">We are not affiliated with Weidian, Taobao, 1688 or any other shopping platform. This site only helps buyers find products from Chinese marketplaces. All brand names and trademarks belong to their respective owners.</p>
+        <div class="footer-bottom">
+            <span>© 2026 Chérie Find. <span data-i18n="footer_rights">All rights reserved.</span></span>
+            <nav class="footer-links">
+                <a href="creator.html" data-cp="my_picks">My picks</a>
+                <a href="index.html" data-i18n="nav_products">Products</a>
+            </nav>
+        </div>
+    </footer>
+
+    <script src="creator.js?v=3"></script>
+    <script src="app.js?v=girls-4"></script>
+    <script src="creator-page.js?v=2"></script>
+</body>
+</html>

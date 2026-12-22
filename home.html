@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Strip Referer on all outgoing requests. Weidian's JSONP API
+         rejects requests from our github.io referer ("Referer Not
+         Allowed"); per-script referrerPolicy works on desktop but is
+         unreliable in older mobile browsers. A document-level policy
+         is honored everywhere. -->
+    <meta name="referrer" content="no-referrer">
+    <title>Chérie Find – Home</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+    <link rel="stylesheet" href="style.css?v=girls-3">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="home">
+    <!-- Same bar as the products page; here Home is the active segment. -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="home.html" class="topbar-brand"><img src="favicon.svg" class="brand-mark" alt="" width="26" height="26"><span class="brand-text">Chérie Find</span></a>
+
+
+            <nav class="topbar-nav" aria-label="Pages">
+                <a href="home.html" class="nav-seg active" aria-current="page" data-i18n="home">Home</a>
+                <a href="index.html" class="nav-seg" data-i18n="nav_products">Products</a>
+                <a href="#links" class="nav-seg" data-i18n="nav_links">Links</a>
+            </nav>
+
+            <div class="topbar-tools">
+                <select id="lang-select" class="lang-select" aria-label="Language">
+                    <option value="en">🇬🇧 English</option>
+                    <option value="fr">🇫🇷 Français</option>
+                    <option value="de">🇩🇪 Deutsch</option>
+                    <option value="es">🇪🇸 Español</option>
+                    <option value="it">🇮🇹 Italiano</option>
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <main class="home-main">
+        <section class="home-hero">
+            <h1 class="logo">Chérie Find</h1>
+            <p class="creator-pick hidden" data-creator-box>💕 <span data-creator-name></span> · <span data-i18n="creator_code">code</span> <strong data-code></strong></p>
+
+            <div class="hero-center">
+                <p class="hero-tagline" data-i18n="tagline">The only website you'll need to find great products from China</p>
+                <!-- Quick category shortcuts (filled by app.js) -->
+                <div id="home-chips" class="home-chips"></div>
+                <!-- Primary path into the catalog -->
+                <a href="index.html" class="browse-cta" data-i18n="browse">Browse Products</a>
+            </div>
+
+            <span class="scroll-hint" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </span>
+        </section>
+
+        <!-- Animated product wall: columns of cards scrolling vertically.
+             Populated by app.js (buildHomeShowcase); purely decorative, so
+             it's marked aria-hidden and degrades to nothing if data fails. -->
+        <aside class="home-showcase-wrap" aria-hidden="true">
+            <div id="home-showcase" class="showcase-columns"></div>
+        </aside>
+
+        <!-- Featured Items: a horizontal carousel of the Best Sellers category -->
+        <section class="featured">
+            <div class="featured-head">
+                <h2 class="featured-title" data-i18n="featured">Featured Items</h2>
+                <a href="index.html" class="featured-all" data-i18n="all_products">All Products</a>
+            </div>
+            <div id="featured-carousel" class="featured-track"></div>
+        </section>
+
+        <!-- Links surface on scroll, below the hero -->
+        <section class="home-links" id="links">
+            <a href="https://boonbuy.com/register?inviteCode=STEPAGENT" target="_blank" rel="noopener noreferrer" class="agent-banner">
+                <div class="agent-banner-text">
+                    <p class="agent-banner-head" data-i18n="agent_q">Looking for the best agent to ship goods from China?</p>
+                    <span class="agent-banner-cta" data-i18n="signup">Sign up on BoonBuy and get a 40% off shipping coupon</span>
+                </div>
+                <img src="boonbuy-logo.png" alt="BoonBuy" class="agent-banner-logo">
+            </a>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p class="footer-disclaimer" data-i18n="footer_disclaimer">We are not affiliated with Weidian, Taobao, 1688 or any other shopping platform. This site only helps buyers find products from Chinese marketplaces. All brand names and trademarks belong to their respective owners.</p>
+        <div class="footer-bottom">
+            <span>© 2026 Chérie Find. <span data-i18n="footer_rights">All rights reserved.</span></span>
+            <nav class="footer-links">
+                <a href="home.html" data-i18n="home">Home</a>
+                <a href="index.html" data-i18n="nav_products">Products</a>
+            </nav>
+        </div>
+    </footer>
+
+    <!-- In-app browser overlay -->
+    <div id="inapp-overlay" class="inapp-overlay hidden">
+        <div class="inapp-card">
+            <h2 data-i18n="inapp_title">Open in Browser</h2>
+            <p data-i18n-html="inapp_body">For the best experience, tap the <strong>three dots</strong> menu (<strong>&#8942;</strong>) at the top right and select <strong>"Open in browser"</strong>.</p>
+            <button id="inapp-ok" class="inapp-ok-btn" data-i18n="inapp_ok">OK</button>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        try {
+            var ua = navigator.userAgent || '';
+            if (/Instagram|FBAN|FBAV|musical_ly|BytedanceWebview|TikTok/i.test(ua)) {
+                var overlay = document.getElementById('inapp-overlay');
+                if (overlay) overlay.classList.remove('hidden');
+            }
+            var okBtn = document.getElementById('inapp-ok');
+            if (okBtn) okBtn.addEventListener('click', function() {
+                var o = document.getElementById('inapp-overlay');
+                if (o) o.classList.add('hidden');
+            });
+        } catch (e) {}
+
+    })();
+    </script>
+
+    <script src="showcase-data.js?v=girls-2"></script>
+    <script src="featured-data.js?v=girls-2"></script>
+    <script src="creator.js?v=3"></script>
+    <script src="app.js?v=girls-4"></script>
+</body>
+</html>
