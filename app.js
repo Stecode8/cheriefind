@@ -7,6 +7,8 @@ const TRANSLATIONS = {
         signup: 'Sign up on BoonBuy and get a 40% off shipping coupon',
         youtube: 'YouTube for more content!',
         filter_any: 'All',
+        search_ph: 'Search a brand or item: Alo, Zara, bag…',
+        search_btn: 'Search',
         sort_label: 'Sort',
         sort_featured: 'Recommended',
         filter_heading: 'Filter products',
@@ -71,6 +73,8 @@ const TRANSLATIONS = {
         signup: 'Inscris-toi sur BoonBuy et obtiens un coupon de 40 % sur la livraison',
         youtube: 'YouTube pour plus de contenu !',
         filter_any: 'Tous',
+        search_ph: 'Cherche une marque ou un article : Alo, Zara, sac…',
+        search_btn: 'Chercher',
         sort_label: 'Trier',
         sort_featured: 'Recommandés',
         filter_heading: 'Filtrer les produits',
@@ -135,6 +139,8 @@ const TRANSLATIONS = {
         signup: 'Melde dich bei BoonBuy an und erhalte einen 40 %-Versandgutschein',
         youtube: 'YouTube für mehr Inhalte!',
         filter_any: 'Alle',
+        search_ph: 'Marke oder Artikel suchen: Alo, Zara, Tasche…',
+        search_btn: 'Suchen',
         sort_label: 'Sortieren',
         sort_featured: 'Empfohlen',
         filter_heading: 'Produkte filtern',
@@ -199,6 +205,8 @@ const TRANSLATIONS = {
         signup: 'Regístrate en BoonBuy y obtén un cupón del 40 % en el envío',
         youtube: '¡YouTube para más contenido!',
         filter_any: 'Todos',
+        search_ph: 'Busca una marca o prenda: Alo, Zara, bolso…',
+        search_btn: 'Buscar',
         sort_label: 'Ordenar',
         sort_featured: 'Recomendados',
         filter_heading: 'Filtrar productos',
@@ -263,6 +271,8 @@ const TRANSLATIONS = {
         signup: 'Registrati su BoonBuy e ottieni un coupon del 40% sulla spedizione',
         youtube: 'YouTube per altri contenuti!',
         filter_any: 'Tutti',
+        search_ph: 'Cerca una marca o un capo: Alo, Zara, borsa…',
+        search_btn: 'Cerca',
         sort_label: 'Ordina',
         sort_featured: 'Consigliati',
         filter_heading: 'Filtra prodotti',
@@ -1228,7 +1238,78 @@ function uiText(key, fallback) {
 }
 
 function hasActiveFilters() {
-    return Object.values(activeFilters).some(Boolean);
+    return !!searchQuery || Object.values(activeFilters).some(Boolean);
+}
+
+// ---- search box (matching itself is in search.js)
+const searchFormEl = document.getElementById('product-search');
+const searchInputEl = searchFormEl && searchFormEl.querySelector('input');
+const searchClearEl = document.getElementById('search-clear');
+const brandChipsEl = document.getElementById('brand-chips');
+let searchQuery = '';
+let searchHits = null, searchHitsKey = '';
+
+// Name plus what else describes it: category and tags, in English and the page's language.
+function searchText(p) {
+    const other = [catName(p.category, 0), catName(p.category)];
+    for (const f of FILTER_FACETS) {
+        if (f === 'price') continue;
+        for (const v of productFacetValues(p, f)) other.push(tagName(f, v, 0), tagName(f, v));
+    }
+    return [p.name, other.join(' ')];
+}
+function searchMatches() {
+    const key = [searchQuery, allProducts.length, langIdx()].join('|');
+    if (key !== searchHitsKey) {
+        searchHits = window.productSearch.run(allProducts, searchQuery, searchText, langIdx() + ':' + allProducts.length);
+        searchHitsKey = key;
+    }
+    return searchHits;
+}
+function setSearch(q, fromTyping) {
+    q = window.productSearch.normQuery(q) ? q.trim() : '';
+    if (!fromTyping && searchInputEl) searchInputEl.value = q;
+    if (searchClearEl) searchClearEl.classList.toggle('hidden', !(searchInputEl && searchInputEl.value));
+    if (q === searchQuery) return;
+    searchQuery = q;
+    buildBrandChips();
+    buildFilterBar();
+    syncUrl();
+    renderProducts(true);
+}
+function buildBrandChips() {
+    if (!brandChipsEl || !window.productSearch || !allProducts.length) return;
+    const norm = window.productSearch.normQuery, now = norm(searchQuery);
+    if (!brandChipsEl.children.length) {
+        for (const b of window.productSearch.BRANDS) {
+            if (!window.productSearch.run(allProducts, b, p => [p.name, ''], 'brands').size) continue;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'brand-chip';
+            btn.textContent = b;
+            btn.addEventListener('click', () => setSearch(norm(searchQuery) === norm(b) ? '' : b));
+            brandChipsEl.appendChild(btn);
+        }
+    }
+    for (const c of brandChipsEl.children) {
+        const on = norm(c.textContent) === now;
+        c.classList.toggle('active', on);
+        c.setAttribute('aria-pressed', on);
+    }
+}
+if (searchFormEl) {
+    let timer;
+    searchInputEl.addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => setSearch(searchInputEl.value, true), 160);
+    });
+    searchFormEl.addEventListener('submit', e => {
+        e.preventDefault();
+        clearTimeout(timer);
+        setSearch(searchInputEl.value, true);
+        searchInputEl.blur(); // closes the phone keyboard so the results show
+    });
+    searchClearEl.addEventListener('click', () => { clearTimeout(timer); setSearch(''); searchInputEl.focus(); });
 }
 
 // True when a product type (category) is chosen, for the filter UI.
@@ -1245,6 +1326,7 @@ function matchesFilters(p, skip) {
         if (activeCategory === SAVED_CATEGORY) { if (!isSaved(p)) return false; }
         else if (activeCategory !== 'all' && p.category !== activeCategory) return false;
     }
+    if (searchQuery && !searchMatches().has(p)) return false;
     for (const facet in activeFilters) {
         const value = activeFilters[facet];
         if (value && facet !== skip && !productFacetValues(p, facet).includes(value)) return false;
@@ -1272,6 +1354,7 @@ function addOption(parent, value, text) {
 
 function buildFilterBar() {
     if (!filterBarEl) return;
+    buildBrandChips();
     filterBarEl.innerHTML = '';
     const anyLabel = uiText('filter_any', 'All');
 
@@ -1399,6 +1482,7 @@ function syncUrl() {
         const params = new URLSearchParams();
         if (activeCategory && activeCategory !== 'all') params.set('cat', activeCategory);
         for (const [f, v] of Object.entries(activeFilters)) if (v) params.set(f, v);
+        if (searchQuery) params.set('q', searchQuery);
         const qs = params.toString();
         // Keep the creator in the address (see showInUrl in creator.js).
         const cr = window.creator && window.creator.get();
@@ -1415,7 +1499,7 @@ if (filterToggleEl && filterPanelEl) {
 }
 if (filterClearAllEl) filterClearAllEl.addEventListener('click', clearFilters);
 const noResultsClearEl = document.getElementById('no-results-clear');
-if (noResultsClearEl) noResultsClearEl.addEventListener('click', clearFilters);
+if (noResultsClearEl) noResultsClearEl.addEventListener('click', () => { setSearch(''); clearFilters(); });
 
 // Called by i18n.apply() after a language switch: relabel everything this
 // file builds from CATEGORY_DEFS / FACET_DEFS.
@@ -1509,7 +1593,10 @@ function renderProducts(skipAnimation) {
     if (filtered === allProducts) filtered = filtered.slice();
 
     // Sort: photos first, then sourceOrder tiebreak (the sheet's own order).
+    const hits = searchQuery ? searchMatches() : null;
     filtered.sort((a, b) => {
+        // Searching: items with the words in their name come before category/tag matches.
+        if (hits && hits.get(a) !== hits.get(b)) return hits.get(a) - hits.get(b);
         const sellerCmp = (b.isSeller ? 1 : 0) - (a.isSeller ? 1 : 0);
         if (sellerCmp !== 0) return sellerCmp;
         const photoCmp = (b.photo ? 1 : 0) - (a.photo ? 1 : 0);
@@ -1576,7 +1663,7 @@ function renderProducts(skipAnimation) {
 // View signature — a change here (type, filters, price sort)
 // means the displayed list is different and must be fully re-rendered.
 function renderKey() {
-    return [activeCategory, priceSort || '', JSON.stringify(activeFilters)].join('|');
+    return [activeCategory, priceSort || '', JSON.stringify(activeFilters), searchQuery].join('|');
 }
 
 // True when the first n entries of a and b are the same object references.
@@ -2314,6 +2401,12 @@ if (gridEl) {
             if (v && def.valueMap.has(v)) activeFilters[facet] = v;
         }
         pendingSellerParam = params.get('seller') || '';
+        const q = (params.get('q') || '').slice(0, 60).trim();
+        if (q && window.productSearch.normQuery(q)) {
+            searchQuery = q;
+            if (searchInputEl) searchInputEl.value = q;
+            if (searchClearEl) searchClearEl.classList.remove('hidden');
+        }
     } catch (e) {}
 }
 

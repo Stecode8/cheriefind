@@ -12,7 +12,7 @@
     <title>Chérie Find</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-    <link rel="stylesheet" href="style.css?v=girls-3">
+    <link rel="stylesheet" href="style.css?v=girls-4">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
@@ -49,6 +49,14 @@
             <h1 class="page-title" data-i18n="nav_products">Products</h1>
             <span id="product-count" class="page-count"></span>
         </div>
+
+        <!-- Search by brand, type or colour (search.js + app.js) -->
+        <form class="search-box" action="index.html" method="get" role="search" id="product-search">
+            <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+            <input type="search" name="q" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" data-i18n-attr="placeholder:search_ph" placeholder="Search a brand or item: Alo, Zara, bag…">
+            <button type="button" id="search-clear" class="search-clear hidden" data-i18n-attr="aria-label:close" aria-label="Clear">&times;</button>
+        </form>
+        <div id="brand-chips" class="brand-chips"></div>
 
         <!-- Filter panel. Labelled type / style / pattern / colour / fit /
              season / price dropdowns plus sort, built by app.js
@@ -203,6 +211,7 @@
 
     <script src="creator.js?v=3"></script>
 
-    <script src="app.js?v=girls-4"></script>
+    <script src="search.js?v=1"></script>
+    <script src="app.js?v=girls-5"></script>
 </body>
 </html>

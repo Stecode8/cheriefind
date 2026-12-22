@@ -2780,3 +2780,25 @@ main {
     .cp-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .cp-sec-head p { display: none; }
 }
+
+/* ---- search ---- */
+.search-box { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 5px 6px 5px 16px; border: 1px solid var(--border-light);
+    border-radius: 100px; background: var(--card-bg); transition: border-color .15s, box-shadow .15s; }
+.search-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+.search-icon { flex: 0 0 20px; color: var(--accent); }
+.search-box input { flex: 1; min-width: 0; height: 42px; padding: 0; border: 0; outline: 0; background: none; color: var(--text);
+    font: inherit; font-size: 16px; text-overflow: ellipsis; -webkit-appearance: none; appearance: none; }
+.search-box input::placeholder { color: var(--text-secondary); opacity: 1; }
+.search-box input::-webkit-search-cancel-button { display: none; }
+.search-go { flex: none; height: 42px; padding: 0 20px; border: 0; border-radius: 100px; background: var(--accent-gradient); color: #2a0f1d;
+    font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.search-clear { flex: none; width: 42px; height: 42px; border: 0; border-radius: 50%; background: none; color: var(--text-secondary); font-size: 24px; line-height: 1; cursor: pointer; }
+.search-clear.hidden { display: none; }
+.brand-chips { display: flex; gap: 8px; margin-bottom: 16px; padding-bottom: 4px; overflow-x: auto; scrollbar-width: none; }
+.brand-chips::-webkit-scrollbar { display: none; }
+.brand-chip { flex: none; padding: 8px 14px; border: 1px solid var(--border-light); border-radius: 100px; background: var(--pill-bg); color: var(--text);
+    font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.brand-chip.active { background: var(--accent); border-color: var(--accent); color: #2a0f1d; }
+.home-hero .search-box { width: 100%; max-width: 460px; }
+.creator-page .search-box { max-width: 640px; margin: 0 auto 34px; }
+@media (max-width: 600px) { .search-go { padding: 0 15px; } }
